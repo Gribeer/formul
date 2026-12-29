@@ -419,6 +419,17 @@
   .adicional-row input[type="text"] { flex:1; background:#0d0d0d; border:1px solid #333; border-radius:5px; color:#e0e0e0; font-size:13px; padding:7px 10px; font-family:inherit; }
   .adicional-row input:focus { outline:none; border-color:#c9a84c44; }
   .adicional-remove { background:#2a0a0a; border:none; color:#e05555; cursor:pointer; border-radius:5px; padding:6px 10px; font-size:14px; line-height:1; }
+
+  /* ─── FOTOS ─── */
+  .pack-card.has-img { padding-top: 0; overflow: hidden; }
+  .pack-card .pk-img { display: block; width: calc(100% + 32px); max-width: none; margin: 0 -16px 12px; aspect-ratio: 3 / 2; object-fit: cover; background: #fff; }
+  .pack-card.has-img input { top: 10px; right: 10px; width: 20px; height: 20px; z-index: 2; }
+  .acc-item .opt-thumb { width: 38px; height: 38px; margin: -3px 0; }
+  .opt-thumb { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: #fff; flex-shrink: 0; margin: -4px 2px -4px 0; }
+  .pill .pill-img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: #fff; vertical-align: middle; margin: -4px 6px -4px -4px; }
+  .photo-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 18px; }
+  .photo-strip img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; display: block; }
+  @media (max-width: 520px) { .photo-strip { gap: 6px; } .opt-thumb { width: 40px; height: 40px; } }
 </style>
 </head>
 <body>
@@ -1536,6 +1547,31 @@ np.closest('.acc-item').classList.toggle('selected', inp.checked);
   });
 
 });
+</script>
+
+<script>
+/* Fotos de producto: se añaden a las tarjetas y opciones según el valor de cada casilla */
+(function(){
+  var P='img/';
+  var CARD={beb96:'nevera-118l',beb144:'nevera-118l',zen100:'cafetera-zenius',zen200:'cafetera-zenius',vino:'cava-vino',arcon:'arcon-botellero',agua:'fuente-agua',
+    jamon:'jamon-queso',cortador:'cortador-jamon',vinocat:'vino-espanol',iberico:'ibericos',gildas:'gildas',
+    pizza:'horno-pizza',palomitas:'carrito-palomitas',graniz:'granizados',carrito:'carrito-bebidas',perr1:'maquina-perritos',perr2:'carrito-perritos',sand:'parrilla',
+    des100:'desayuno',des200:'desayuno',mix70:'bandejas-mix',mix140:'bandejas-mix',sal65:'bandejas-saladas',sal130:'bandejas-saladas',can448:'canapes-clasicos',can512:'canapes-pro',
+    basic:'mob-mostrador',mid:'mob-mesa-taburetes',pro:'mob-armario'};
+  var ROW={op1:'grifo-bandeja',op2:'grifo-encastrado',op3:'grifo-doble',
+    av_tvst:'soporte-tv',tv32:'tv-40',tv40:'tv-40',tv50:'tv-uhd',tv55:'tv-uhd',tv65:'tv-uhd',tv75:'tv-uhd',tv85:'tv-uhd',tv98:'tv-uhd',
+    nev237:'nevera-237l',nev118:'nevera-118l',cava:'cava-vino',arcon200:'arcon-botellero',cong100:'congelador-100l',cong200:'congelador-200l',
+    pizzaeq:'horno-pizza',parrilla:'parrilla',nespresso:'cafetera-zenius',cpop:'maquina-palomitas',chdog:'carrito-perritos',graneq:'granizados',
+    ruleta:'ruleta',champ:'champanera'};
+  var PILL={mahou:'barril-mahou',alhambra:'barril-alhambra',eg:'barril-estrella-galicia'};
+  function mk(name,cls,alt){var i=new Image();i.className=cls;i.loading='lazy';i.decoding='async';i.alt=alt||'';i.onerror=function(){var p=this.parentNode;this.remove();if(p)p.classList.remove('has-img');};i.src=P+name+'.jpg';return i;}
+  function txt(el){return (el&&el.textContent||'').replace(/\s+/g,' ').trim();}
+  document.querySelectorAll('.pack-card').forEach(function(c){var inp=c.querySelector('input');if(!inp||!CARD[inp.value])return;c.classList.add('has-img');c.insertBefore(mk(CARD[inp.value],'pk-img',txt(c.querySelector('h4'))),c.firstChild);});
+  document.querySelectorAll('.radio-option, .check-option, .acc-item').forEach(function(l){var inp=l.querySelector('input');if(!inp||!ROW[inp.value])return;if(inp.name!=='grifo'&&inp.name!=='av'&&inp.name!=='acc'&&inp.name!=='accevt')return;inp.insertAdjacentElement('afterend',mk(ROW[inp.value]+'-t','opt-thumb',txt(l.querySelector('.option-label, .acc-label'))));});
+  document.querySelectorAll('.pill').forEach(function(l){var inp=l.querySelector('input[name="marca"]');if(!inp||!PILL[inp.value])return;inp.insertAdjacentElement('afterend',mk(PILL[inp.value]+'-t','pill-img',''));});
+  var h=document.getElementById('s2_hint');
+  if(h){var st=document.createElement('div');st.className='photo-strip';['grifo-servicio','grifo-doble','grifo-columna'].forEach(function(n){st.appendChild(mk(n,'','Grifo de cerveza GriBeer en un stand'));});h.parentNode.insertBefore(st,h);}
+})();
 </script>
 </body>
 </html>
